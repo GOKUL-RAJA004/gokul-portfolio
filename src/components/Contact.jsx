@@ -1,276 +1,283 @@
-import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { Mail, Phone, MapPin, Send, CheckCircle, AlertCircle, Terminal } from 'lucide-react';
-import { FaLinkedinIn, FaGithub, FaWhatsapp } from 'react-icons/fa';
-import siteConfig from '../config/siteConfig';
-import ScrollReveal from './ScrollReveal';
+import { useState, useRef } from 'react'
+import emailjs from '@emailjs/browser'
+import {
+  FiMail,
+  FiMapPin,
+  FiSend,
+  FiCheck,
+  FiAlertCircle,
+  FiDownload,
+  FiArrowUpRight,
+} from 'react-icons/fi'
+import { FaLinkedinIn, FaGithub } from 'react-icons/fa'
+import { SOCIAL_LINKS, CONTACT_CONFIG } from '../data/constants.js'
+import { Reveal } from './AnimationWrappers.jsx'
 
-const Contact = () => {
-  const [status, setStatus] = useState('');
-  const [statusMessage, setStatusMessage] = useState('');
+export default function Contact() {
+  const formRef = useRef(null)
+  const [status, setStatus] = useState('idle') // idle | sending | success | error
+  const [formData, setFormData] = useState({ name: '', email: '', message: '' })
+
+  const handleChange = (e) => {
+    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }))
+  }
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
-    const form = e.target;
-    const endpoint = import.meta.env.VITE_FORMSPREE_ENDPOINT;
+    e.preventDefault()
 
-    if (!endpoint) {
-      setStatus('error');
-      setStatusMessage('Unable to send your message. Please try again or email me directly.');
-      setTimeout(() => { setStatus(''); setStatusMessage(''); }, 5000);
-      return;
+    const isUnconfigured =
+      !CONTACT_CONFIG.useEmailJS && CONTACT_CONFIG.formspreeId === 'YOUR_FORMSPREE_ID'
+
+    if (isUnconfigured) {
+      const subject = encodeURIComponent(`Portfolio Inquiry from ${formData.name}`)
+      const body = encodeURIComponent(
+        `Name: ${formData.name}\nEmail: ${formData.email}\n\n${formData.message}`
+      )
+      window.location.href = `mailto:${SOCIAL_LINKS.email}?subject=${subject}&body=${body}`
+      setStatus('success')
+      setFormData({ name: '', email: '', message: '' })
+      setTimeout(() => setStatus('idle'), 4000)
+      return
     }
 
-    setStatus('sending');
-    setStatusMessage('');
-
-    const formData = {
-      name: form.name.value,
-      email: form.email.value,
-      message: form.message.value,
-    };
-
+    setStatus('sending')
     try {
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        body: JSON.stringify(formData),
-        headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json',
-        },
-      });
-
-      if (response.ok) {
-        setStatus('success');
-        setStatusMessage("Message sent successfully. I'll get back to you soon.");
-        form.reset();
+      if (CONTACT_CONFIG.useEmailJS) {
+        await emailjs.sendForm(
+          CONTACT_CONFIG.emailjsServiceId,
+          CONTACT_CONFIG.emailjsTemplateId,
+          formRef.current,
+          CONTACT_CONFIG.emailjsPublicKey
+        )
       } else {
-        setStatus('error');
-        setStatusMessage('Unable to send your message. Please try again or email me directly.');
+        const res = await fetch(`https://formspree.io/f/${CONTACT_CONFIG.formspreeId}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(formData),
+        })
+        if (!res.ok) throw new Error('Formspree submission failed')
       }
-    } catch {
-      setStatus('error');
-      setStatusMessage('Unable to send your message. Please try again or email me directly.');
-    } finally {
-      setTimeout(() => { setStatus(''); setStatusMessage(''); }, 5000);
+
+      setStatus('success')
+      setFormData({ name: '', email: '', message: '' })
+      setTimeout(() => setStatus('idle'), 4000)
+    } catch (err) {
+      console.error('Contact form error:', err)
+      setStatus('error')
+      setTimeout(() => setStatus('idle'), 4000)
     }
-  };
-
-  const contactInfo = [
-    {
-      icon: Mail,
-      label: 'Email',
-      value: siteConfig.contact.email,
-      href: `mailto:${siteConfig.contact.email}`,
-      color: 'text-neon-cyan',
-    },
-    {
-      icon: Phone,
-      label: 'Phone',
-      value: siteConfig.contact.phone,
-      href: `tel:${siteConfig.contact.phone}`,
-      color: 'text-neon-purple',
-    },
-    {
-      icon: MapPin,
-      label: 'Current Location',
-      value: siteConfig.contact.currentLocation,
-      href: '#',
-      color: 'text-neon-magenta',
-    },
-    {
-      icon: MapPin,
-      label: 'Native Place',
-      value: siteConfig.contact.nativePlace,
-      href: '#',
-      color: 'text-neon-cyan',
-    },
-  ];
-
-  const socialLinks = [
-    { icon: FaLinkedinIn, href: siteConfig.social.linkedin, color: 'text-neon-cyan', hover: 'hover:shadow-[0_0_15px_rgba(34,211,238,0.5)] border-neon-cyan/50 hover:bg-neon-cyan/10' },
-    { icon: FaGithub, href: siteConfig.social.github, color: 'text-white', hover: 'hover:shadow-[0_0_15px_rgba(255,255,255,0.5)] border-white/50 hover:bg-white/10' },
-    { icon: FaWhatsapp, href: siteConfig.social.whatsapp, color: 'text-green-400', hover: 'hover:shadow-[0_0_15px_rgba(74,222,128,0.5)] border-green-400/50 hover:bg-green-400/10' },
-  ];
+  }
 
   return (
-    <section id="contact" className="section-padding relative min-h-screen flex items-center">
-      {/* Abstract Background Elements */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
-         <div className="absolute bottom-0 left-1/4 w-[600px] h-[600px] bg-neon-purple/20 rounded-full blur-[120px] animate-blob" />
-      </div>
-
-      <div className="section-container relative z-10 w-full">
-        {/* Section header */}
-        <ScrollReveal>
-          <div className="mb-16 text-center">
-            <h2 className="section-title">
-              Initiate <span className="gradient-text">Connection</span>
-            </h2>
-            <div className="h-1 w-24 bg-gradient-to-r from-neon-purple to-neon-cyan mx-auto mt-6 rounded-full shadow-[0_0_10px_rgba(192,38,211,0.5)]" />
-          </div>
-        </ScrollReveal>
-
-        <div className="grid lg:grid-cols-2 gap-12 items-start max-w-5xl mx-auto">
-          {/* Contact Info & Socials */}
-          <div className="space-y-8">
-            <ScrollReveal direction="left">
-              <h3 className="text-2xl sm:text-3xl font-display font-bold text-white mb-4 tracking-tight">
-                Let's Build Something <br className="hidden sm:block" />
-                <span className="text-neon-cyan">Extraordinary.</span>
-              </h3>
-              <p className="text-gray-400 text-sm leading-relaxed mb-8 max-w-md">
-                Whether you have a question, a project proposal, or just want to say hi, my inbox is always open. I'll try my best to get back to you!
+    <section id="contact" className="relative border-t border-[#202D43]/80 bg-[#030F1B]/35">
+      <div className="section-shell">
+        <div className="grid lg:grid-cols-12 gap-12 lg:gap-14 items-start">
+          {/* Left Editorial Contact Info */}
+          <div className="lg:col-span-5">
+            <Reveal>
+              <p className="section-eyebrow mb-4">06 // CONTACT</p>
+              <h2 className="section-heading mb-6">
+                Have an idea?{' '}
+                <span className="accent-gradient-text">
+                  Let&apos;s build something meaningful.
+                </span>
+              </h2>
+              <p className="text-[#A6B0C3] text-base leading-relaxed mb-8">
+                Open to software engineering roles, full-stack product collaborations, and design-driven technical initiatives.
               </p>
-            </ScrollReveal>
+            </Reveal>
 
-            <div className="space-y-6">
-              {contactInfo.map((info, i) => (
-                <ScrollReveal key={i} delay={i * 0.1} direction="left">
-                  <a
-                    href={info.href}
-                    className="flex items-center gap-5 p-4 cyber-glass rounded-xl hover:border-white/20 transition-all group"
-                  >
-                    <div className="w-12 h-12 rounded-lg bg-navy-900 border border-white/10 flex items-center justify-center group-hover:scale-110 transition-transform shadow-[inset_0_0_10px_rgba(255,255,255,0.05)]">
-                      <info.icon size={20} className={`${info.color} drop-shadow-[0_0_5px_currentColor]`} />
+            <Reveal delay={0.1}>
+              <div className="space-y-4 mb-8">
+                <a
+                  href={`mailto:${SOCIAL_LINKS.email}`}
+                  className="editorial-panel p-4 flex items-center justify-between group"
+                >
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <span className="w-10 h-10 rounded-lg bg-[#020711]/85 border border-[#202D43] flex items-center justify-center text-[#35D5E8] shrink-0">
+                      <FiMail size={17} />
+                    </span>
+                    <div className="min-w-0">
+                      <span className="text-[11px] uppercase tracking-wider text-[#8B7CFF] block">
+                        Email
+                      </span>
+                      <span className="text-sm text-[#F4F6FC] group-hover:text-[#35D5E8] transition-colors truncate block">
+                        {SOCIAL_LINKS.email}
+                      </span>
                     </div>
-                    <div>
-                      <div className="text-xs font-mono text-gray-500 uppercase tracking-widest mb-1">{info.label}</div>
-                      <div className="text-white font-medium group-hover:text-neon-cyan transition-colors">{info.value}</div>
-                    </div>
-                  </a>
-                </ScrollReveal>
-              ))}
-            </div>
+                  </div>
+                  <FiArrowUpRight
+                    size={16}
+                    className="text-[#A6B0C3] group-hover:text-[#35D5E8] shrink-0 transition-colors"
+                  />
+                </a>
 
-            {/* Social Links */}
-            <ScrollReveal delay={0.3} direction="left">
-              <div className="pt-6 border-t border-white/10">
-                <div className="text-sm font-mono text-gray-500 uppercase tracking-widest mb-4">Secure Channels</div>
-                <div className="flex gap-4">
-                  {socialLinks.map((social, i) => (
-                    <motion.a
-                      key={i}
-                      whileHover={{ y: -5, scale: 1.1 }}
-                      whileTap={{ scale: 0.95 }}
-                      href={social.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={`w-12 h-12 rounded-lg cyber-glass border flex items-center justify-center transition-all ${social.hover}`}
-                    >
-                      <social.icon size={20} className={`${social.color} drop-shadow-[0_0_5px_currentColor]`} />
-                    </motion.a>
-                  ))}
+                <div className="editorial-panel p-4 flex items-center gap-3.5">
+                  <span className="w-10 h-10 rounded-lg bg-[#020711]/85 border border-[#202D43] flex items-center justify-center text-[#35D5E8] shrink-0">
+                    <FiMapPin size={17} />
+                  </span>
+                  <div>
+                    <span className="text-[11px] uppercase tracking-wider text-[#8B7CFF] block">
+                      Location
+                    </span>
+                    <span className="text-sm text-[#F4F6FC]">
+                      {SOCIAL_LINKS.location}
+                    </span>
+                  </div>
                 </div>
               </div>
-            </ScrollReveal>
+            </Reveal>
+
+            {/* Quick Action Buttons */}
+            <Reveal delay={0.18}>
+              <div className="flex flex-wrap gap-3">
+                <a
+                  href={SOCIAL_LINKS.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-studio-secondary py-2.5 px-4 text-xs font-mono-tech"
+                >
+                  <FaLinkedinIn size={14} />
+                  Connect on LinkedIn
+                </a>
+                <a
+                  href={SOCIAL_LINKS.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-studio-secondary py-2.5 px-4 text-xs font-mono-tech"
+                >
+                  <FaGithub size={14} />
+                  Explore GitHub
+                </a>
+                <a
+                  href={SOCIAL_LINKS.resumeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-studio-secondary py-2.5 px-4 text-xs font-mono-tech"
+                >
+                  <FiDownload size={14} />
+                  Download Resume
+                </a>
+              </div>
+            </Reveal>
           </div>
 
-          {/* Contact Form */}
-          <ScrollReveal direction="right">
-            <form onSubmit={handleSubmit} className="cyber-glass p-8 rounded-2xl relative overflow-hidden group">
-              {/* Form scanning line */}
-              <div className="absolute inset-0 bg-gradient-to-b from-transparent via-white/5 to-transparent -translate-y-full group-hover:animate-scan pointer-events-none" />
-              
-              <div className="flex items-center gap-3 mb-8">
-                <Terminal size={20} className="text-neon-purple" />
-                <h3 className="text-xl font-mono text-white tracking-widest">SEND_MESSAGE.exe</h3>
-              </div>
-              
-              <div className="space-y-5">
-                <div>
-                  <label htmlFor="name" className="block text-xs font-mono text-gray-400 uppercase tracking-widest mb-2">
-                    Name
-                  </label>
-                  <input
-                    type="text"
-                    id="name"
-                    name="name"
-                    required
-                    className="w-full bg-navy-900/80 border border-white/10 rounded-lg px-4 py-3 text-white placeholder-gray-600
-                               focus:outline-none focus:border-neon-purple focus:ring-1 focus:ring-neon-purple/50 transition-all font-mono"
-                    placeholder="Enter your name"
-                  />
+          {/* Right Contact Form */}
+          <div className="lg:col-span-7">
+            <Reveal delay={0.15}>
+              <form
+                ref={formRef}
+                onSubmit={handleSubmit}
+                className="editorial-panel p-6 sm:p-8 lg:p-10 space-y-5"
+              >
+                <div className="flex items-center justify-between border-b border-[#202D43] pb-4 mb-2">
+                  <span className="text-xs uppercase tracking-widest text-[#A6B0C3]">
+                    Direct Message
+                  </span>
+                  <span className="text-xs text-[#35D5E8] flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#35D5E8]" />
+                    Response within 24h
+                  </span>
                 </div>
-                <div>
-                  <label htmlFor="email" className="block text-xs font-mono text-gray-400 uppercase tracking-widest mb-2">
-                    Email
-                  </label>
-                  <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    required
-                    className="w-full bg-navy-900/80 border border-white/10 rounded-lg px-4 py-3 text-white placeholder-gray-600
-                               focus:outline-none focus:border-neon-purple focus:ring-1 focus:ring-neon-purple/50 transition-all font-mono"
-                    placeholder="Enter your email"
-                  />
+
+                <div className="grid sm:grid-cols-2 gap-5">
+                  <div>
+                    <label
+                      htmlFor="contact-name"
+                      className="block text-xs uppercase tracking-wider text-[#A6B0C3] mb-2"
+                    >
+                      Your Name
+                    </label>
+                    <input
+                      id="contact-name"
+                      type="text"
+                      name="name"
+                      value={formData.name}
+                      onChange={handleChange}
+                      required
+                      placeholder="Alex Mercer"
+                      className="studio-input"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="contact-email"
+                      className="block text-xs uppercase tracking-wider text-[#A6B0C3] mb-2"
+                    >
+                      Your Email
+                    </label>
+                    <input
+                      id="contact-email"
+                      type="email"
+                      name="email"
+                      value={formData.email}
+                      onChange={handleChange}
+                      required
+                      placeholder="alex@company.com"
+                      className="studio-input"
+                    />
+                  </div>
                 </div>
+
                 <div>
-                  <label htmlFor="message" className="block text-xs font-mono text-gray-400 uppercase tracking-widest mb-2">
-                    Message
+                  <label
+                    htmlFor="contact-message"
+                    className="block text-xs uppercase tracking-wider text-[#A6B0C3] mb-2"
+                  >
+                    Project or Inquiry
                   </label>
                   <textarea
-                    id="message"
+                    id="contact-message"
                     name="message"
+                    rows={5}
+                    value={formData.message}
+                    onChange={handleChange}
                     required
-                    rows="5"
-                    className="w-full bg-navy-900/80 border border-white/10 rounded-lg px-4 py-3 text-white placeholder-gray-600
-                               focus:outline-none focus:border-neon-purple focus:ring-1 focus:ring-neon-purple/50 transition-all font-mono resize-none"
-                    placeholder="Type your message here..."
+                    placeholder="Share your idea, role, or collaboration details..."
+                    className="studio-input resize-none"
                   />
                 </div>
 
-                {/* Status message */}
-                {statusMessage && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className={`text-sm font-mono px-4 py-3 rounded-lg border ${
-                      status === 'success'
-                        ? 'text-green-400 bg-green-400/10 border-green-400/30'
-                        : 'text-red-400 bg-red-400/10 border-red-400/30'
-                    }`}
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
+                  <button
+                    type="submit"
+                    disabled={status === 'sending'}
+                    className="btn-studio-primary flex-1"
                   >
-                    {statusMessage}
-                  </motion.div>
-                )}
+                    {status === 'idle' && (
+                      <>
+                        <FiSend size={15} />
+                        Contact Me
+                      </>
+                    )}
+                    {status === 'sending' && <span>Sending...</span>}
+                    {status === 'success' && (
+                      <>
+                        <FiCheck size={16} />
+                        Message Ready / Sent
+                      </>
+                    )}
+                    {status === 'error' && (
+                      <>
+                        <FiAlertCircle size={16} />
+                        Unable to send — Try Email
+                      </>
+                    )}
+                  </button>
 
-                <motion.button
-                  whileTap={{ scale: 0.95 }}
-                  type="submit"
-                  disabled={status === 'sending'}
-                  className="btn-primary w-full justify-center disabled:opacity-60 disabled:cursor-not-allowed font-mono tracking-wider"
-                >
-                  {status === 'sending' ? (
-                    <>
-                      <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                      TRANSMITTING...
-                    </>
-                  ) : status === 'success' ? (
-                    <>
-                      <CheckCircle size={18} />
-                      TRANSMISSION SUCCESS
-                    </>
-                  ) : status === 'error' ? (
-                    <>
-                      <AlertCircle size={18} />
-                      TRANSMISSION FAILED
-                    </>
-                  ) : (
-                    <>
-                      <Send size={18} />
-                      SUBMIT
-                    </>
-                  )}
-                </motion.button>
-              </div>
-            </form>
-          </ScrollReveal>
+                  <a
+                    href={`mailto:${SOCIAL_LINKS.email}`}
+                    className="btn-studio-secondary"
+                  >
+                    <FiMail size={15} />
+                    Email Directly
+                  </a>
+                </div>
+              </form>
+            </Reveal>
+          </div>
         </div>
       </div>
     </section>
-  );
-};
-
-export default Contact;
+  )
+}

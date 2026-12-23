@@ -1,96 +1,94 @@
-import { motion } from 'framer-motion';
-import { Briefcase } from 'lucide-react';
-import siteConfig from '../config/siteConfig';
-import ScrollReveal from './ScrollReveal';
+import { EXPERIENCE, SOCIAL_LINKS } from '../data/constants.js'
+import { Reveal } from './AnimationWrappers.jsx'
+import { FiBriefcase, FiDownload, FiMapPin } from 'react-icons/fi'
 
-const Experience = () => {
+export default function Experience() {
   return (
-    <section id="experience" className="section-padding relative">
-      <div className="section-container">
-        {/* Section header */}
-        <ScrollReveal>
-          <div className="mb-20 text-center">
-            <h2 className="section-title">
-              Professional <span className="gradient-text">Experience</span>
-            </h2>
-            <div className="h-1 w-24 bg-gradient-to-r from-neon-purple to-neon-cyan mx-auto mt-6 rounded-full shadow-[0_0_10px_rgba(192,38,211,0.5)]" />
+    <section id="experience" className="relative border-t border-[#202D43]/80">
+      <div className="section-shell">
+        <Reveal>
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+            <div>
+              <p className="section-eyebrow mb-3">03 // EXPERIENCE</p>
+              <h2 className="section-heading">
+                Professional <span className="accent-gradient-text">Timeline</span>
+              </h2>
+            </div>
+            <p className="text-[#A6B0C3] max-w-md text-sm sm:text-base leading-relaxed">
+              Verified industry experience across creative leadership, WordPress web operations, and search optimization.
+            </p>
           </div>
-        </ScrollReveal>
+        </Reveal>
 
-        <div className="relative max-w-4xl mx-auto pl-4 md:pl-0">
-          {/* Vertical Neon Line */}
-          <div className="absolute left-[39px] md:left-1/2 md:-translate-x-1/2 top-0 bottom-0 w-[2px] bg-white/5 shadow-[0_0_10px_rgba(255,255,255,0.1)]">
-            <motion.div
-              className="absolute top-0 w-full bg-gradient-to-b from-neon-cyan via-neon-purple to-transparent shadow-[0_0_15px_rgba(192,38,211,0.8)]"
-              animate={{ height: ['0%', '100%'] }}
-              transition={{ duration: 3, ease: 'linear', repeat: Infinity }}
-            />
-          </div>
+        {/* Refined Editorial Timeline */}
+        <div className="relative pl-6 sm:pl-10 border-l border-[#202D43] space-y-10">
+          {EXPERIENCE.map((item, idx) => (
+            <Reveal key={item.role} delay={idx * 0.12}>
+              <article className="relative editorial-panel p-6 sm:p-8">
+                {/* Timeline Node */}
+                <span
+                  className="absolute -left-[31px] sm:-left-[47px] top-8 w-3 h-3 rounded-full bg-[#35D5E8] ring-4 ring-[#020711]"
+                  aria-hidden="true"
+                />
 
-          <div className="space-y-16">
-            {siteConfig.experience.map((exp, i) => {
-              const isEven = i % 2 === 0;
-              return (
-                <ScrollReveal key={i} delay={i * 0.1}>
-                  <div className={`relative flex flex-col md:flex-row gap-8 md:gap-0 ${isEven ? 'md:flex-row-reverse' : ''} items-center`}>
-                    
-                    {/* Timeline Node */}
-                    <div className="absolute left-[12px] md:left-1/2 md:-translate-x-1/2 w-14 h-14 rounded-full bg-navy-900 border-2 border-neon-purple flex items-center justify-center z-10 shadow-[0_0_20px_rgba(192,38,211,0.4)]">
-                      <Briefcase size={20} className="text-neon-cyan" />
-                      {/* Pulsing ring */}
-                      <motion.div
-                        animate={{ scale: [1, 1.5], opacity: [0.8, 0] }}
-                        transition={{ duration: 2, repeat: Infinity }}
-                        className="absolute inset-0 rounded-full border border-neon-purple/50"
-                      />
+                <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4 pb-6 border-b border-[#202D43]">
+                  <div>
+                    <div className="flex items-center gap-2.5 text-xs text-[#35D5E8] mb-2">
+                      <FiBriefcase size={13} />
+                      <span>{item.type}</span>
                     </div>
-
-                    {/* Card container - Takes up half width on desktop */}
-                    <div className={`ml-16 md:ml-0 md:w-1/2 flex ${isEven ? 'md:pl-16 md:justify-start' : 'md:pr-16 md:justify-end'}`}>
-                      <motion.div
-                        whileHover={{ y: -5, scale: 1.02 }}
-                        className="cyber-glass p-6 sm:p-8 rounded-xl w-full max-w-lg border-l-4 border-l-neon-purple hover:border-l-neon-cyan transition-colors"
-                      >
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-2">
-                          <div>
-                            <h3 className="text-xl font-display font-bold text-white mb-1 tracking-wide">
-                              {exp.role}
-                            </h3>
-                            <p className="text-neon-cyan font-medium text-sm uppercase tracking-widest">
-                              {exp.company}
-                            </p>
-                          </div>
-                        </div>
-                        <div className="mb-6 flex flex-wrap items-center gap-2">
-                          <span className="text-xs font-mono text-gray-400 bg-white/5 px-2.5 py-1 rounded shadow-[inset_0_0_5px_rgba(0,0,0,0.5)] border border-white/5">
-                            {exp.period}
-                          </span>
-                          {(exp.employmentType || exp.type) && (
-                            <span className="text-xs font-mono text-neon-cyan bg-neon-cyan/10 px-2.5 py-1 rounded border border-neon-cyan/30 font-semibold tracking-wide">
-                              {exp.employmentType || exp.type}
-                            </span>
-                          )}
-                        </div>
-
-                        <ul className="space-y-3">
-                          {exp.responsibilities.map((resp, j) => (
-                            <li key={j} className="flex gap-3 text-gray-400 text-sm leading-relaxed">
-                              <span className="text-neon-magenta mt-1.5 opacity-80 text-xs">▶</span>
-                              {resp}
-                            </li>
-                          ))}
-                        </ul>
-                      </motion.div>
+                    <h3 className="text-xl sm:text-2xl font-semibold text-[#F4F6FC]">
+                      {item.role}
+                    </h3>
+                    <div className="flex flex-wrap items-center gap-3 mt-2 text-sm text-[#A6B0C3]">
+                      <span className="font-medium text-[#8B7CFF]">{item.organization}</span>
+                      <span className="text-[#202D43]">•</span>
+                      <span className="inline-flex items-center gap-1.5 text-[#A6B0C3]">
+                        <FiMapPin size={13} className="text-[#35D5E8]" />
+                        {item.location}
+                      </span>
                     </div>
                   </div>
-                </ScrollReveal>
-              );
-            })}
-          </div>
+
+                  <span className="self-start text-xs px-3.5 py-1.5 rounded-full border border-[#202D43] bg-[#020711]/75 text-[#35D5E8] whitespace-nowrap">
+                    {item.period}
+                  </span>
+                </div>
+
+                <ul className="mt-6 space-y-3">
+                  {item.responsibilities.map((point, pIdx) => (
+                    <li
+                      key={pIdx}
+                      className="flex items-start gap-3 text-sm sm:text-base text-[#F4F6FC]/90 leading-relaxed"
+                    >
+                      <span className="text-xs text-[#8B7CFF] mt-1.5 shrink-0">
+                        0{pIdx + 1}
+                      </span>
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            </Reveal>
+          ))}
         </div>
+
+        {/* Resume Download CTA */}
+        <Reveal delay={0.2}>
+          <div className="mt-10 pt-8 border-t border-[#202D43]/80 flex justify-start">
+            <a
+              href={SOCIAL_LINKS.resumeUrl}
+              download="Gokul_Raja_G_Resume.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-studio-primary"
+            >
+              <FiDownload size={16} />
+              Download Resume
+            </a>
+          </div>
+        </Reveal>
       </div>
     </section>
-  );
-};
-
-export default Experience;
+  )
+}

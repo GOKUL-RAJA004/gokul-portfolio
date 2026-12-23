@@ -1,87 +1,117 @@
-import { motion } from 'framer-motion';
-import { Code2, Globe, Database, Cloud, Palette, PenTool } from 'lucide-react';
-import siteConfig from '../config/siteConfig';
-import ScrollReveal from './ScrollReveal';
+import { useState } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { SKILL_GROUPS } from '../data/constants.js'
+import { Reveal } from './AnimationWrappers.jsx'
 
-const skillCategories = [
-  { id: 'programming', label: 'Programming', icon: Code2, color: 'text-neon-cyan', border: 'border-neon-cyan/40', shadow: 'hover:shadow-[0_0_20px_rgba(34,211,238,0.3)]' },
-  { id: 'web', label: 'Web & Backend', icon: Globe, color: 'text-neon-purple', border: 'border-neon-purple/40', shadow: 'hover:shadow-[0_0_20px_rgba(192,38,211,0.3)]' },
-  { id: 'databases', label: 'Databases', icon: Database, color: 'text-neon-blue', border: 'border-neon-blue/40', shadow: 'hover:shadow-[0_0_20px_rgba(96,165,250,0.3)]' },
-  { id: 'cloud', label: 'Cloud & DevOps', icon: Cloud, color: 'text-neon-magenta', border: 'border-neon-magenta/40', shadow: 'hover:shadow-[0_0_20px_rgba(219,39,119,0.3)]' },
-  { id: 'design', label: 'UI/UX & Design', icon: Palette, color: 'text-electric-purple', border: 'border-electric-purple/40', shadow: 'hover:shadow-[0_0_20px_rgba(168,85,247,0.3)]' },
-  { id: 'tools', label: 'Tools', icon: PenTool, color: 'text-neon-cyan', border: 'border-neon-cyan/40', shadow: 'hover:shadow-[0_0_20px_rgba(34,211,238,0.3)]' },
-];
+export default function Skills() {
+  const [selectedGroup, setSelectedGroup] = useState('all')
 
-const Skills = () => {
-  const { skills } = siteConfig;
+  const visibleGroups =
+    selectedGroup === 'all'
+      ? SKILL_GROUPS
+      : SKILL_GROUPS.filter((g) => g.id === selectedGroup)
 
   return (
-    <section id="skills" className="section-padding relative">
-      {/* Abstract Background Elements */}
-      <div className="absolute top-0 right-0 w-full h-full overflow-hidden pointer-events-none z-0">
-        <div className="absolute top-1/4 right-1/4 w-[500px] h-[500px] border border-neon-purple/10 rounded-full animate-[spin_20s_linear_infinite]" />
-        <div className="absolute top-1/3 right-1/3 w-[300px] h-[300px] border border-neon-cyan/10 rounded-full animate-[spin_15s_linear_infinite_reverse]" />
-      </div>
-
-      <div className="section-container relative z-10">
-        {/* Section header */}
-        <ScrollReveal>
-          <div className="mb-16 text-center">
-            <h2 className="section-title">
-              Core <span className="gradient-text">Competencies</span>
-            </h2>
-            <div className="h-1 w-24 bg-gradient-to-r from-neon-purple to-neon-cyan mx-auto mt-6 rounded-full shadow-[0_0_10px_rgba(192,38,211,0.5)]" />
+    <section id="skills" className="relative border-t border-[#202D43]/80 bg-[#030F1B]/35">
+      <div className="section-shell">
+        <Reveal>
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
+            <div>
+              <p className="section-eyebrow mb-3">02 // CAPABILITIES</p>
+              <h2 className="section-heading">
+                Technical <span className="accent-gradient-text">Architecture</span>
+              </h2>
+            </div>
+            <p className="text-[#A6B0C3] max-w-md text-sm sm:text-base leading-relaxed">
+              A structured stack spanning software engineering, applied AI/ML, databases, UI/UX design, and production tooling.
+            </p>
           </div>
-        </ScrollReveal>
+        </Reveal>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {skillCategories.map((category, i) => {
-            const categorySkills = skills[category.id] || [];
-            
-            return (
-              <ScrollReveal key={category.id} delay={i * 0.1}>
-                <motion.div 
-                  whileHover={{ y: -5, scale: 1.02 }}
-                  className={`cyber-glass p-1 h-full flex flex-col group ${category.shadow} transition-all duration-300 rounded-xl relative overflow-hidden`}
-                >
-                  {/* Angled corner cut effect using clip-path */}
-                  <div 
-                    className="absolute inset-0 bg-navy-900/80 z-0" 
-                    style={{ clipPath: 'polygon(0 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%)' }}
-                  />
-                  
-                  {/* Highlight border on the cut corner */}
-                  <div className={`absolute bottom-0 right-0 w-8 h-8 border-b-2 border-r-2 ${category.border} z-10`} />
-                  
-                  <div className="p-6 relative z-10 flex flex-col h-full">
-                    <div className="flex items-center gap-4 mb-6">
-                      <div className={`p-3 rounded-lg bg-white/5 border ${category.border} shadow-[inset_0_0_10px_rgba(255,255,255,0.05)] group-hover:bg-white/10 transition-colors`}>
-                        <category.icon size={28} className={`${category.color} drop-shadow-[0_0_8px_currentColor]`} />
-                      </div>
-                      <h3 className="text-xl font-display font-bold text-white tracking-wide">
-                        {category.label}
-                      </h3>
-                    </div>
-                    
-                    <div className="flex flex-wrap gap-2 mt-auto">
-                      {categorySkills.map((skill, j) => (
-                        <span
-                          key={j}
-                          className="px-3 py-1.5 text-xs font-mono font-medium rounded bg-black/50 border border-white/10 text-gray-300 hover:text-white hover:border-white/30 transition-colors cursor-default shadow-[inset_0_0_5px_rgba(0,0,0,0.5)]"
-                        >
-                          {skill}
-                        </span>
-                      ))}
-                    </div>
+        {/* Interactive Category Filter */}
+        <Reveal delay={0.1}>
+          <div
+            className="flex flex-wrap gap-2 mb-10"
+            role="tablist"
+            aria-label="Filter technical skills by category"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={selectedGroup === 'all'}
+              onClick={() => setSelectedGroup('all')}
+              className={`px-3.5 py-2 rounded-lg text-xs transition-all cursor-pointer ${
+                selectedGroup === 'all'
+                  ? 'bg-[#4169E1]/25 text-[#35D5E8] border border-[#4169E1]/65'
+                  : 'bg-[#100A23]/65 text-[#A6B0C3] border border-[#202D43] hover:text-[#F4F6FC] hover:border-[#8B7CFF]/60'
+              }`}
+            >
+              ALL_DOMAINS ({SKILL_GROUPS.length})
+            </button>
+            {SKILL_GROUPS.map((group) => (
+              <button
+                key={group.id}
+                type="button"
+                role="tab"
+                aria-selected={selectedGroup === group.id}
+                onClick={() => setSelectedGroup(group.id)}
+                className={`px-3.5 py-2 rounded-lg text-xs transition-all cursor-pointer ${
+                  selectedGroup === group.id
+                    ? 'bg-[#4169E1]/25 text-[#35D5E8] border border-[#4169E1]/65'
+                    : 'bg-[#100A23]/65 text-[#A6B0C3] border border-[#202D43] hover:text-[#F4F6FC] hover:border-[#8B7CFF]/60'
+                }`}
+              >
+                {group.label}
+              </button>
+            ))}
+          </div>
+        </Reveal>
+
+        {/* Skills Matrix */}
+        <motion.div
+          layout
+          className="grid md:grid-cols-2 lg:grid-cols-3 gap-5"
+        >
+          <AnimatePresence mode="popLayout">
+            {visibleGroups.map((group) => (
+              <motion.div
+                key={group.id}
+                layout
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.96 }}
+                transition={{ duration: 0.3 }}
+                className="editorial-panel p-6 flex flex-col justify-between"
+              >
+                <div>
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-[11px] tracking-widest text-[#8B7CFF]">
+                      {group.code}
+                    </span>
+                    <span className="text-[11px] text-[#A6B0C3]">
+                      {group.items.length} items
+                    </span>
                   </div>
-                </motion.div>
-              </ScrollReveal>
-            );
-          })}
-        </div>
+                  <h3 className="text-lg font-semibold text-[#F4F6FC] mb-2">
+                    {group.label}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#A6B0C3] leading-relaxed mb-5">
+                    {group.description}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap gap-2 pt-4 border-t border-[#202D43]/75">
+                  {group.items.map((item) => (
+                    <span key={item} className="tech-pill">
+                      {item}
+                    </span>
+                  ))}
+                </div>
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </motion.div>
       </div>
     </section>
-  );
-};
-
-export default Skills;
+  )
+}
